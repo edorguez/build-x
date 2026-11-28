@@ -1,8 +1,12 @@
-# Course schema contract (v0.1 — Phase 1 finalizes)
+# Course schema contract — v1
 
 The single contract between **build-x** (producer) and **Forja** (consumer). Versioned; a course built for one version must render without site code changes.
 
-Canonical machine-readable file: `forja/schema/course.schema.json` (JSON Schema) + `forja/src/lib/content.ts` (Zod). This document explains the shape.
+Canonical machine-readable files: `forja/schema/course.schema.json` and `forja/schema/lesson.schema.json` (JSON Schema 2020-12) + `forja/src/lib/schema.ts` (Zod, runtime). This document explains the shape.
+
+## Design rule: lessons are the source of truth
+
+`course.json` holds course + module metadata **only**. Lesson metadata lives in each lesson's MDX **frontmatter**, which declares its `module` and `order`. This removes the drift risk of keeping a lesson list in two places — a critical failure mode for generated content.
 
 ## Course (`content/courses/<slug>/course.json`)
 
@@ -12,40 +16,69 @@ Canonical machine-readable file: `forja/schema/course.schema.json` (JSON Schema)
   "slug": "interpreter-in-rust",
   "title": "Build an Interpreter in Rust",
   "tagline": "…",
-  "language": { "id": "rust", "label": "Rust", "icon": "/icons/rust.svg" },
-  "level": "intermediate",
-  "prerequisites": ["Ownership", "Enums & pattern matching", "Traits"],
+  "description": "…",                       // optional, max 1000 chars
+  "language": { "id": "rust", "label": "Rust", "icon": "/icons/rust.svg", "accent": "#DE6E2E" },
+  "level": "intermediate",                  // beginner | intermediate | advanced
+  "prerequisites": ["Ownership and borrowing", "Traits"],
   "outcomes": ["A working tree-walk interpreter for Lox"],
   "topics": ["parsing", "AST", "closures"],
-  "project": { "repo": "projects/interpreter-in-rust", "checkpointPrefix": "ch-" },
+  "project": { "repo": "projects/interpreter-in-rust", "checkpointPrefix": "ch-", "testCommand": "cargo test" },
   "theme": { "accent": "#DE6E2E" },
   "modules": [
-    {
-      "title": "Scanning",
-      "lessons": [
-        {
-          "slug": "the-token-stream",
-          "title": "The Token Stream",
-          "order": 1,
-          "estMinutes": 25,
-          "checkpoint": "ch-01-scanner",
-          "objectives": ["…"]
-        }
-      ]
-    }
+    { "slug": "scanning", "title": "Scanning", "summary": "Turn source text into tokens." }
   ]
 }
 ```
 
+Notes:
+- `project.repo` MUST be `projects/<slug>`; `checkpointPrefix` defaults to `ch-`.
+- Module order is array order. Module slugs must be unique.
+- `theme.accent` is the only course-level color; everything else comes from site tokens.
+
 ## Lesson (`content/courses/<slug>/lessons/<order>-<slug>.mdx`)
 
-Frontmatter: `title, module, order, estMinutes, checkpoint, objectives[]`.
+```mdx
+---
+title: The Token Stream
+module: scanning
+order: 1
+estMinutes: 25
+checkpoint: ch-01-scanner
+objectives:
+  - Define the token types a Lox scanner must emit
+---
 
-Body components: `<Objectives/> <Why/> <CodeBlock/> <Diagram/> <Callout type="hint|gotcha|definition|worth-knowing"/> <Challenge/> <Checkpoint/> <Summary/>`.
+# The Token Stream
+…
+```
 
-## Invariants
+- `module` MUST match a module slug in `course.json`.
+- `order` is unique and contiguous across the whole course (1..N).
+- `checkpoint` MUST exist as a git tag in `projects/<slug>` that compiles and passes tests.
+- `objectives`: 1–6 observable statements.
 
-- Every lesson declares a checkpoint that exists, is tagged, compiles, and passes tests.
-- `order` is unique and contiguous within a course; module order is explicit.
-- `theme.accent` is the only course-level color; all other colors come from site tokens.
-- Language icons are vendored locally under `public/icons/`.
+## MDX component vocabulary
+
+| Component | Purpose |
+|---|---|
+| `<Objectives/>` | Renders the lesson's objectives (from frontmatter) |
+| `<Why>` | Design rationale before code |
+| `<CodeBlock file="…" highlight="4-7" diff>` | Shiki block: line highlights, annotations, diffs |
+| `<Diagram type="mermaid\|d2\|svg">` | Rendered diagram |
+| `<Callout type="hint\|gotcha\|definition\|worth-knowing">` | Hint / trap / definition / extra knowledge |
+| `<Challenge>` | Predict-then-explain mini-challenge |
+| `<Checkpoint/>` | Green checkpoint badge + link to the tag |
+| `<Summary>` | What was learned + why the design works |
+
+## Bundle invariants (validated by the content loader)
+
+1. Every lesson's `module` resolves; every module has at least one lesson.
+2. `order` values are unique and contiguous; no gaps.
+3. Every referenced asset exists under the course's `assets/` or `public/`.
+4. Every `checkpoint` matches the course's prefix and is tagged in the project repo.
+5. Language icons are vendored locally under `public/icons/`.
+6. Adding `content/courses/<slug>/` is the only step needed to publish a course.
+
+## Versioning
+
+Breaking changes bump `schemaVersion` and the JSON Schema `$id`. Additive optional fields do not. build-x and Forja must agree on the version before generation starts.
