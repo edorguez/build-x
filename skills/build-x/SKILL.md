@@ -29,6 +29,8 @@ Run the stages in order. Each stage is a separate skill; load it with the `skill
 
 ```
 content/courses/<slug>/course.json      course + module metadata
+content/courses/<slug>/intro.mdx        course introduction (what/why/how)
+content/courses/<slug>/conclusion.mdx   recap + interesting points + Next steps
 content/courses/<slug>/lessons/*.mdx    one lesson per file
 content/courses/<slug>/assets/          diagrams, images
 projects/<slug>/                        the complete tested project
@@ -45,7 +47,8 @@ docs/courses/<slug>/qa.md               QA report
 - **Gates are real.** Stop and wait for the human at A, B, and C. Never "continue silently".
 - **No site edits per course.** If the schema cannot express something, stop and propose a schema version bump.
 - **No fabricated assets or claims.** If the image tool is unavailable, record it and skip images.
+- **Every course has an intro, a conclusion, and a Next steps section.** The conclusion is part of the deliverable, not an afterthought.
 
 ## Completion criterion
 
-Gate C passes, the site builds with the new course and no code changes, and the course folder plus project can be committed as-is.
+Gate C passes, the site builds with the new course and no code changes, and the intro/conclusion/Next steps are present. The course folder plus project can be committed as-is.

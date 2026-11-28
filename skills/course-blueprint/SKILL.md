@@ -26,8 +26,9 @@ If the interview is not confirmed, stop and return to `course-interview`.
 
 4. **Fix the checkpoint plan.** Tag names, exact test command, and the public surface each lesson may reference (files, types, functions).
 5. **Write `course.json`** with course + module metadata only (lesson metadata lives in frontmatter). Include language icon/accent, topics, prerequisites, observable outcomes.
-6. **Plan the visuals.** Which lessons need diagrams, which need images, and the language logo.
-7. **Validate.** Run `npm run validate:content` in the Forja repo; the course will fail until lessons exist — that is expected at this stage. Validate `course.json` shape with the schema tests instead (`npm run test -- src/lib/schema.test.ts` if available) and check the JSON against `schema/course.schema.json`.
+6. **Plan the course bookends.** Add `content/courses/<slug>/intro.mdx` (what the reader is building, why it matters, how the course works) and `content/courses/<slug>/conclusion.mdx` (recap, interesting design decisions, and a required **Next steps** section with concrete extensions and follow-up projects).
+7. **Plan the visuals.** Which lessons need diagrams, which need images, and the language logo.
+8. **Validate.** Run `npm run validate:content` in the Forja repo; the course will fail until lessons exist — that is expected at this stage. Validate `course.json` shape with the schema tests instead (`npm run test -- src/lib/schema.test.ts` if available) and check the JSON against `schema/course.schema.json`.
 
 ## Constraints
 
