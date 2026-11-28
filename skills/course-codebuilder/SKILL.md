@@ -31,9 +31,9 @@ Write `docs/courses/<slug>/checkpoints.md`:
 ```md
 # Checkpoints — <course title>
 
-| Tag | Commit | Test command | Result | Teaches | Public surface |
-|---|---|---|---|---|---|
-| interp-ch-01-scanner | abc1234 | cargo test | 12 passed | source → tokens | `src/scanner.rs`, `Token`, `scan` |
+| Tag | Test command | Result | Teaches | Public surface |
+|---|---|---|---|
+| interp-ch-01-scanner | cargo test | 12 passed | source → tokens | `src/scanner.rs`, `Token`, `scan` |
 ```
 
 `Public surface` is what lessons may reference: files, types, functions. Keep it exact.
