@@ -17,7 +17,8 @@ schema/course.schema.json       the versioned contract (shared with build-x)
 
 ## Integration rules
 
-- Dropping a new `content/courses/<slug>/` folder in is the **only** step needed to publish a course; the site discovers it via `import.meta.glob` and validates it with Zod.
+- Dropping a new `content/courses/<slug>/` folder in is the **only** step needed to publish a course; the site discovers it and validates it with Zod.
+- Lesson **frontmatter** is exposed by a small Vite plugin (`vite-plugins/lesson-meta.ts`) as `virtual:lesson-meta`. This keeps navigation metadata tiny while each lesson **body** is dynamically imported as its own chunk. A dev server restart picks up new lesson files.
 - Never edit site code to accommodate a single course. If the schema cannot express something, bump the schema version first.
 - The project directory uses the language's own tooling and standard commands (`cargo test`, `go test ./...`); CI runs them for every checkpoint tag.
 - Assets are referenced relatively from the lesson file; no absolute paths, no hotlinks.

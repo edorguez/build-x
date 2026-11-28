@@ -15,8 +15,8 @@ Intermediate developers escaping tutorial hell: they know a language's syntax bu
 
 ## Anatomy (mandatory order)
 
-1. **Intro** — context, link to what the previous lesson produced.
-2. **Objectives** — what you can do/build by the end.
+1. **Intro** — context, link to what the previous lesson produced. **Never repeat the lesson title as a heading in the body** — the page renders `frontmatter.title` as the page's single `h1`.
+2. **Objectives** — rendered from frontmatter by the site; do not duplicate them in the body.
 3. **Why this approach** — the design rationale before code.
 4. **Explained code** — incremental; annotate the lines that matter; explain what the block does and why it is shaped that way.
 5. **Diagrams** — mechanism visuals where prose is weak.

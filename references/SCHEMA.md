@@ -55,7 +55,8 @@ objectives:
 - `module` MUST match a module slug in `course.json`.
 - `order` is unique and contiguous across the whole course (1..N).
 - `checkpoint` MUST exist as a git tag in `projects/<slug>` that compiles and passes tests.
-- `objectives`: 1–6 observable statements.
+- `objectives`: 1–6 observable statements, rendered automatically by the site — do not duplicate them in the body.
+- The body MUST NOT repeat the lesson title as an `h1`; the page renders `frontmatter.title`.
 
 ## MDX component vocabulary
 
