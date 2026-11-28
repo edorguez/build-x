@@ -32,6 +32,7 @@ Canonical machine-readable files: `forja/schema/course.schema.json` and `forja/s
 
 Notes:
 - `project.repo` MUST be `projects/<slug>`; `checkpointPrefix` defaults to `ch-`.
+- **Checkpoint prefixes must be unique across the whole repo.** Tags are repo-wide; use a short course code, e.g. `interp-ch-`. Lesson `checkpoint` values must start with the course prefix.
 - Module order is array order. Module slugs must be unique.
 - `theme.accent` is the only course-level color; everything else comes from site tokens.
 
@@ -65,7 +66,7 @@ objectives:
 | `<Objectives/>` | Renders the lesson's objectives (from frontmatter) |
 | `<Why>` | Design rationale before code |
 | `<CodeBlock file="…" highlight="4-7" diff>` | Shiki block: line highlights, annotations, diffs |
-| `<Diagram type="mermaid\|d2\|svg">` | Rendered diagram |
+| `<Diagram type="mermaid\|svg">` | Mermaid inline (`code=...`) or SVG asset (`src=...`); D2 is exported to SVG first |
 | `<Callout type="hint\|gotcha\|definition\|worth-knowing">` | Hint / trap / definition / extra knowledge |
 | `<Challenge>` | Predict-then-explain mini-challenge |
 | `<Checkpoint/>` | Green checkpoint badge + link to the tag |

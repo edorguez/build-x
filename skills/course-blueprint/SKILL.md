@@ -5,20 +5,41 @@ description: Turn an approved course interview into course.json, a module and le
 
 # course-blueprint
 
-Produce the plan the whole course will be held to.
+Produce the plan every later stage is held to.
 
-## Outputs
+## Inputs
 
-- `course.json` conforming to `../../references/SCHEMA.md` (course + module metadata only — lesson metadata lives in each lesson's frontmatter).
-- Module and lesson outline: for each lesson, title, one-line promise, module slug, order, the checkpoint it ends on, and estimated minutes (this becomes the lesson frontmatter plan).
-- Checkpoint plan: the exact tag names and the test command each must pass.
-- Theme accent for the course (derived from the language, e.g., Rust orange, Go cyan).
+- `docs/courses/<slug>/interview.md` with `Status: confirmed`.
+- `../../references/SCHEMA.md` and the Forja schema files.
 
-## Rules
+If the interview is not confirmed, stop and return to `course-interview`.
 
-- Outcomes are observable ("a working tree-walk interpreter that evaluates closures"), not vague ("understand parsing").
-- Every module's last lesson ends on a green checkpoint.
-- Order modules by dependency, not by chronology.
-- **Approval gate:** present the blueprint and stop. No code until the human approves.
+## Steps
 
-_Status: Phase 0 skeleton; full workflow authored in Phase 3._
+1. **Choose the slug and checkpoint prefix.** Slug: lowercase kebab-case. Prefix: a short course code plus `ch-`, unique across the repo (e.g., `interp-ch-`). Tags are repo-wide; collisions are forbidden.
+2. **Order the modules by dependency**, not chronology. Each module has one outcome.
+3. **Write the lesson plan.** One new concept per lesson; every lesson ends at a checkpoint. Use this table in `docs/courses/<slug>/blueprint.md`:
+
+   | # | Lesson | Module | Concept | Checkpoint | Min | Test | Visual |
+   |---|---|---|---|---|---|---|---|
+   | 1 | The token stream | scanning | characters → tokens | interp-ch-01-scanner | 25 | cargo test | Mermaid pipeline |
+
+4. **Fix the checkpoint plan.** Tag names, exact test command, and the public surface each lesson may reference (files, types, functions).
+5. **Write `course.json`** with course + module metadata only (lesson metadata lives in frontmatter). Include language icon/accent, topics, prerequisites, observable outcomes.
+6. **Plan the visuals.** Which lessons need diagrams, which need images, and the language logo.
+7. **Validate.** Run `npm run validate:content` in the Forja repo; the course will fail until lessons exist — that is expected at this stage. Validate `course.json` shape with the schema tests instead (`npm run test -- src/lib/schema.test.ts` if available) and check the JSON against `schema/course.schema.json`.
+
+## Constraints
+
+- Outcomes are observable, not internal states: "parses a recursive-descent grammar", not "understands parsing".
+- Every module ends on a green checkpoint; the last lesson of the course proves the final artifact.
+- Estimate 15–60 minutes per lesson; if a lesson exceeds that, split it.
+- Do not include lessons that only set up tooling without a runnable result.
+
+## Approval gate
+
+Present: title, level, lesson count, estimated hours, module list, checkpoint list, and the visual plan. **Stop and wait for explicit approval.** Gate B closes only on approval; then `course-codebuilder` may run.
+
+## Completion criterion
+
+`course.json` is written, the blueprint table is complete, every checkpoint has a unique tag and test command, and the human approves.

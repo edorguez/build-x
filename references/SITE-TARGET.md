@@ -26,6 +26,25 @@ schema/course.schema.json       the versioned contract (shared with build-x)
 ## Verification commands (from the Forja repo)
 
 ```sh
-npm run build                  # validates content + renders the site
-git tag --list 'ch-*'          # checkpoints that must be green in CI
+npm run validate:content                 # schema + bundle invariants
+npm run check                            # lint + tests + site build
+node ../../scripts/verify-anatomy.mjs <slug>
+node ../../scripts/verify-snippets.mjs <slug>
+node ../../scripts/checkpoint-status.mjs <slug>
+npx impeccable detect http://localhost:5173   # with the dev server running
 ```
+
+## Pipeline artifacts
+
+```
+docs/courses/<slug>/interview.md      confirmed interview record
+docs/courses/<slug>/blueprint.md      approved module/lesson/checkpoint plan
+docs/courses/<slug>/checkpoints.md    tag manifest with green test runs
+docs/courses/<slug>/qa.md             final QA report
+```
+
+## Workspace detection
+
+Run build-x from inside the Forja repo. If `schema/course.schema.json`,
+`content/courses/`, or `projects/` is missing, stop and ask for the repo path
+instead of creating a second site.

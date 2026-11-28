@@ -1,0 +1,61 @@
+---
+title: Replace with the lesson title
+module: module-slug
+order: 1
+estMinutes: 25
+checkpoint: code-ch-01-slug
+objectives:
+  - First observable outcome
+  - Second observable outcome
+---
+
+{/* The page renders the title, objectives, and checkpoint badge from frontmatter.
+    Start the body with the intro. Do not add an h1 or duplicate the objectives. */}
+
+Open with the problem this lesson solves and what the previous checkpoint produced.
+
+<Why>
+Explain the design choice before the code. Why this approach, and what would go
+wrong with the obvious alternative?
+</Why>
+
+<Callout type="definition">
+Define the one term the reader needs before the code.
+</Callout>
+
+Introduce the code, then show it:
+
+```rust title="src/example.rs" {2-4}
+// Exact copy from the checkpoint at the tag above.
+```
+
+Explain what each significant block does and why it is shaped that way.
+
+<Callout type="gotcha">
+Place the language trap immediately before the code that would trip the reader.
+</Callout>
+
+<Diagram
+  code={`flowchart LR
+  A[Input] --> B[Stage]
+  B --> C[Output]`}
+  caption="One sentence stating the takeaway."
+/>
+
+<Callout type="hint">
+A nudge for the mini-challenge or the common stuck point.
+</Callout>
+
+<Challenge>
+Change one thing. Predict the result before you run it. Then prove the prediction
+with a test.
+</Challenge>
+
+<Callout type="worth-knowing">
+An uncommon language detail or historical note that earns its place.
+</Callout>
+
+<Summary>
+What the reader learned, why the design works, and the green checkpoint this
+lesson ends on. Tease the next lesson without teaching it.
+</Summary>

@@ -7,23 +7,56 @@ description: Build and test the complete course project first — scaffold, impl
 
 Build the finished project **before** lessons exist.
 
-## Workflow
+## Inputs
 
-1. Scaffold `projects/<slug>/` in the Forja repo with the language's standard tooling (cargo, go mod, etc.).
-2. Implement the project checkpoint by checkpoint, in the order of the approved blueprint.
-3. At each checkpoint: run the build **and** the test suite. Fix until green.
-4. Commit and tag the checkpoint (`ch-01-…`, `ch-02-…`).
-5. Record, per checkpoint, the exact test command and the public surface a lesson may reference.
+- `docs/courses/<slug>/interview.md` and `docs/courses/<slug>/blueprint.md`.
+- The checkpoint table: tag, lesson, test command, public surface.
+
+## Steps
+
+1. **Scaffold** `projects/<slug>/` with the language's standard tooling (`cargo init`, `go mod init`, …). Add a `README.md` with the exact build/test/demo commands and a `.gitignore` appropriate to the language.
+2. **Implement one checkpoint at a time**, in blueprint order:
+   - Write the smallest working increment for the checkpoint.
+   - Write tests that prove the capability (red first when practical).
+   - Run format, build, and tests. Fix until green.
+   - Commit: `checkpoint(<slug>): <tag> — <capability>`.
+   - Tag: `git tag -a <tag> -m "<capability>"`.
+   - Append the manifest row (below).
+3. **Finish** with the full test suite and the demo command. Paste the real output into the manifest.
+
+## Checkpoint manifest
+
+Write `docs/courses/<slug>/checkpoints.md`:
+
+```md
+# Checkpoints — <course title>
+
+| Tag | Commit | Test command | Result | Teaches | Public surface |
+|---|---|---|---|---|---|
+| interp-ch-01-scanner | abc1234 | cargo test | 12 passed | source → tokens | `src/scanner.rs`, `Token`, `scan` |
+```
+
+`Public surface` is what lessons may reference: files, types, functions. Keep it exact.
+
+## Language commands
+
+| Language | Format | Build | Test |
+|---|---|---|---|
+| Rust | `cargo fmt` | `cargo build` | `cargo test` |
+| Go | `gofmt -w .` | `go build ./...` | `go test ./...` |
+| TypeScript | project formatter | `npm run build` | `npm test` |
+| C/C++ | project formatter | `make` | `make test` |
+
+Use the project's own tooling when one exists; record the actual commands in the manifest.
 
 ## Hard rules
 
-- A checkpoint that does not compile is not a checkpoint.
-- Tests are required, not optional: each checkpoint has at least one test proving its capability.
-- Never leave the project in a state a learner cannot reproduce with the documented commands.
-- Do not write lesson prose; that is `lesson-writer`'s job.
+- A checkpoint that does not compile or fails tests is not a checkpoint.
+- Tests are deterministic and offline: no network, no sleep-based races, no clock dependence.
+- At least one test per checkpoint proves the new capability, not just old behaviour.
+- Do not write lesson prose. Do not touch the website. Do not add a dependency the interview did not allow.
+- Keep the default branch green: every commit that creates a tag must pass its test command at that commit.
 
 ## Completion criterion
 
-Every checkpoint in the blueprint compiles, passes its tests, and is tagged.
-
-_Status: Phase 0 skeleton; full workflow authored in Phase 3._
+Every blueprint checkpoint exists as an annotated tag, every manifest row records a green run, `git status` is clean, and the demo command output is recorded.

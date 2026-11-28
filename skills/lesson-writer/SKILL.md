@@ -7,25 +7,37 @@ description: Write one lesson at a time following the strict lesson anatomy, usi
 
 Write **one** lesson per run. Never batch lessons.
 
-## Before writing
+## Preflight
 
-- Read the blueprint entry, `../../references/LESSON-STYLE.md`, and the checkpoint's code/tests.
-- Confirm the checkpoint is green. If not, stop and report.
+- Read the blueprint row for this lesson and `docs/courses/<slug>/checkpoints.md`.
+- Confirm the checkpoint tag exists and its manifest row is green. If the working tree is not at that tag, read the code with `git show <tag>:<path>`; do not invent APIs from the current tree.
+- Read `../../references/LESSON-STYLE.md` and `../../references/LESSON-TEMPLATE.mdx`.
 
-## Anatomy (mandatory, in order)
+Stop and report if the checkpoint is missing or failing.
 
-Intro → Objectives → Why this approach → Explained code (line-by-line where it matters) → Diagrams → Hints → Gotchas / worth knowing → Mini-challenge (predict-then-explain) → Summary + checkpoint link.
+## Steps
+
+1. **Write the frontmatter**: `title, module, order, estMinutes, checkpoint, objectives`. `order` is the blueprint order; `module` is a declared module slug; 1–6 observable objectives.
+2. **Write the body** in the mandatory anatomy: intro → why → explained code → diagram (if planned) → hints → gotchas → mini-challenge → summary. The page renders the title, objectives, and checkpoint badge — **do not repeat them in the body**.
+3. **Use verified code only.** Copy snippets from the checkpoint files, keep them exact, and label them with `title="src/file.rs"`. Use `{n-m}` line highlights only on the lines the prose discusses.
+4. **Explain what and why.** Each significant block gets a sentence on what it does and a sentence on why this approach; annotate individual lines only where they carry meaning.
+5. **Place gotchas before the trap.** A language gotcha belongs immediately before the code that would trip the reader.
+6. **Write the mini-challenge as predict-then-explain**: change something, ask the reader to predict the result, then run it. Add a collapsible hint.
+7. **Close with a summary** of what was learned, why the design works, and the green checkpoint. Tease the next lesson without teaching it.
+8. **Verify** (all must pass):
+   - `node ../../scripts/verify-anatomy.mjs <slug>`
+   - `node ../../scripts/verify-snippets.mjs <slug>`
+   - `npm run validate:content` and `npm run build`
+   - render the lesson route and confirm the diagram/callouts appear.
 
 ## Rules
 
-- Explain *what* each significant block does **and why this approach** was chosen.
-- Reference only code that exists at the checkpoint; snippets must match it exactly.
-- Place gotchas before the code that would trip the reader.
-- End functional: the lesson's checkpoint builds and passes tests.
-- Voice and depth calibration follow `../../references/LESSON-STYLE.md`.
+- One new major concept per lesson; split instead of cramming.
+- No body `h1`; no duplicated objectives; no `TODO`, placeholders, or "we'll implement this later".
+- No reference to a checkpoint or API that does not exist yet.
+- Code snippets must match the checkpoint exactly; if the code needs a change, fix the project, re-tag the checkpoint, then rewrite the lesson.
+- Diagrams and images are produced by `diagram-maker` and `course-illustrator`, not improvised here.
 
 ## Completion criterion
 
-The lesson renders in Forja, follows every anatomy section, its snippets match the green checkpoint, and the mini-challenge has a working hint.
-
-_Status: Phase 0 skeleton; full workflow authored in Phase 3._
+The lesson renders in Forja, follows every anatomy section, its snippets match the green checkpoint, `verify-anatomy` and `verify-snippets` pass, and the site build is green.

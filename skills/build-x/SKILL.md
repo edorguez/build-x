@@ -6,32 +6,46 @@ disable-model-invocation: true
 
 # build-x — course orchestrator
 
-You are the entry point of the build-x pipeline. The human invokes you explicitly; you own the sequence and the approval gates.
+You own the end-to-end generation of **one** course. The human invokes you; you run the pipeline in order and stop at every gate.
 
-## Inputs
+## Workspace check
 
-A course request: `{ language, project, level?, audience? }`. Anything missing is discovered in the interview — never assumed.
+- Run inside the **Forja website repo**. Confirm these exist at the working root: `schema/course.schema.json`, `content/courses/`, `projects/`.
+- If they are missing, ask the human for the Forja repo path and change to it. Never scaffold a second site.
+- Load these references before stage 2: `../../references/SCHEMA.md`, `../../references/LESSON-STYLE.md`, `../../references/SITE-TARGET.md`.
 
 ## Pipeline
 
-Run the stages **in order**, stopping at each gate:
+Run the stages in order. Each stage is a separate skill; load it with the `skill` tool by its exact id.
 
-1. **course-interview** — resolve every branch (scope, prerequisites, lesson count, final artifact, checkpoints). Completion: the interview record is complete and the human confirms it.
-2. **course-blueprint** — emit `course.json`, the module/lesson outline, and the checkpoint plan. **Gate: the human approves the blueprint before any code is written.**
-3. **course-codebuilder** — build `projects/<slug>/` first. Every chapter checkpoint must compile and pass tests, then be tagged `ch-NN-…`. Completion: every checkpoint is green.
-4. **lesson-writer** — one lesson per run, following `../../references/LESSON-STYLE.md`. Completion: the lesson renders, its checkpoint is green, and it follows the anatomy exactly.
-5. **diagram-maker** / **course-illustrator** — visuals as lessons require them; every diagram must render.
-6. **course-qa** — the final gate. Completion: the QA checklist passes with zero blockers.
+1. **`course-interview`** — resolve every branch and write `docs/courses/<slug>/interview.md`. **Gate A:** the human confirms the interview record.
+2. **`course-blueprint`** — write `course.json` + `docs/courses/<slug>/blueprint.md`. **Gate B:** the human approves the blueprint before any code exists.
+3. **`course-codebuilder`** — build `projects/<slug>/` checkpoint by checkpoint; every checkpoint compiles, passes its tests, and is tagged. Completion: `docs/courses/<slug>/checkpoints.md` is complete and every tag is green.
+4. **`lesson-writer`** — one lesson per run, in blueprint order. Completion: every lesson passes `verify-anatomy` and `verify-snippets` and renders.
+5. **`diagram-maker`** / **`course-illustrator`** — run when a lesson's blueprint calls for a diagram or image. Completion: every planned visual exists, renders, and has alt text.
+6. **`course-qa`** — the final gate. **Gate C:** zero blockers in `docs/courses/<slug>/qa.md`.
+
+## Artifacts
+
+```
+content/courses/<slug>/course.json      course + module metadata
+content/courses/<slug>/lessons/*.mdx    one lesson per file
+content/courses/<slug>/assets/          diagrams, images
+projects/<slug>/                        the complete tested project
+docs/courses/<slug>/interview.md        confirmed interview record
+docs/courses/<slug>/blueprint.md        approved plan
+docs/courses/<slug>/checkpoints.md      checkpoint manifest
+docs/courses/<slug>/qa.md               QA report
+```
 
 ## Hard rules
 
-- Code before prose. A lesson may only reference code that exists at its checkpoint.
-- Every lesson ends with something functional.
-- No course code changes after lessons are written without re-running the affected checkpoints and QA.
-- Stop at every gate and wait for the human.
+- **Code before prose.** A lesson may reference only code that exists at its checkpoint and passes tests.
+- **Every lesson ends functional.** No lesson ships on a broken or partial checkpoint.
+- **Gates are real.** Stop and wait for the human at A, B, and C. Never "continue silently".
+- **No site edits per course.** If the schema cannot express something, stop and propose a schema version bump.
+- **No fabricated assets or claims.** If the image tool is unavailable, record it and skip images.
 
-## Output
+## Completion criterion
 
-A course that renders in Forja with zero site changes. See `../../references/SITE-TARGET.md` for exact paths.
-
-_Status: Phase 0 skeleton; full workflow authored in Phase 3._
+Gate C passes, the site builds with the new course and no code changes, and the course folder plus project can be committed as-is.
