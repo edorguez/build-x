@@ -35,6 +35,7 @@ Notes:
 - **Checkpoint prefixes must be unique across the whole repo.** Tags are repo-wide; use a short course code, e.g. `interp-ch-`. Lesson `checkpoint` values must start with the course prefix.
 - Module order is array order. Module slugs must be unique.
 - `theme.accent` is the only course-level color; everything else comes from site tokens.
+- `hero` is optional: a local image under `/courses/<slug>/` used as the course banner and default social image.
 
 ## Lesson (`content/courses/<slug>/lessons/<order>-<slug>.mdx`)
 
